@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gravity Screen Ultra V4</title>
+
+<style>
+:root{ --vh:100vh; }
+
+body{
+  margin:0;
+  overflow:hidden;
+  background:#000;
+  font-family:Arial;
+  color:white;
+  text-align:center;
+  height:var(--vh);
+}
+
+/* UI */
+#ui{
+  position:fixed;
+  width:100%;
+  top:10px;
+  z-index:10;
+}
+
+button{
+  padding:8px 12px;
+  margin:3px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  background:#00ffc8;
+}
+
+/* Items */
+.item{
+  position:absolute;
+  font-size:28px;
+  user-select:none;
+  cursor:pointer;
+}
+
+/* Shake */
+.shake{ animation:shake .3s infinite; }
+@keyframes shake{
+  0%{transform:translate(2px,2px);}
+  50%{transform:translate(-2px,-2px);}
+  100%{transform:translate(2px,-2px);}
+}
+
+/* Promotion popup */
+#promo{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#111;
+  padding:12px 18px;
+  border-radius:10px;
+  display:none;
+  box-shadow:0 0 15px #0ff;
+}
+
+#promo a{
+  color:#00ffc8;
+  text-decoration:none;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+<h3>🌍 Gravity Screen Ultra</h3>
+<button onclick="startGravity()">Start</button>
+<button onclick="reverseGravity()">Reverse</button>
+<button onclick="blackHole()">Black Hole</button>
+<button onclick="shakeScreen()">Shake</button>
+<button onclick="restart()">Restart</button>
+</div>
+
+<div id="promo">
+🔥 Enjoyed? Follow for more fun 👉  
+<a href="https://www.instagram.com/datain60sec?igsh=MWpsb2R4bzN0bjJ6Mw==" target="_blank">
+@datain60sec
+</a>
+</div>
+
+<script>
+/* Mobile height fix */
+function setVH(){
+  document.documentElement
+  .style.setProperty('--vh', window.innerHeight+'px');
+}
+setVH();
+window.addEventListener('resize', setVH);
+
+/* Setup */
+const emojis=["📱","😂","🔥","⭐","🚀","💎","🧸","🍕","🌎","💣"];
+let items=[];
+let gravity=0.4;
+let running=false;
+let holeMode=false;
+let playTime=0;
+
+/* Create objects */
+function createItems(){
+  for(let i=0;i<30;i++){
+    let d=document.createElement("div");
+    d.className="item";
+    d.innerText=emojis[Math.floor(Math.random()*emojis.length)];
+
+    d.x=Math.random()*window.innerWidth;
+    d.y=Math.random()*window.innerHeight;
+    d.vy=0;
+
+    d.style.left=d.x+"px";
+    d.style.top=d.y+"px";
+
+    d.onclick=()=>explode(d);
+
+    document.body.appendChild(d);
+    items.push(d);
+  }
+}
+
+function startGravity(){
+  if(running) return;
+  running=true;
+  createItems();
+  fall();
+  showPromoLater();
+}
+
+/* Physics loop */
+function fall(){
+  items.forEach(el=>{
+    if(holeMode){
+      let cx=window.innerWidth/2;
+      let cy=window.innerHeight/2;
+      el.x+=(cx-el.x)*0.02;
+      el.y+=(cy-el.y)*0.02;
+    }else{
+      el.vy+=gravity;
+      el.y+=el.vy;
+    }
+
+    if(el.y>window.innerHeight-40){
+      el.y=window.innerHeight-40;
+      el.vy*=-0.7;
+    }
+
+    if(el.y<0){
+      el.y=0;
+      el.vy*=-0.7;
+    }
+
+    el.style.top=el.y+"px";
+    el.style.left=el.x+"px";
+  });
+
+  if(running) requestAnimationFrame(fall);
+}
+
+/* Reverse gravity */
+function reverseGravity(){
+  gravity*=-1;
+}
+
+/* Restart */
+function restart(){
+  items.forEach(el=>el.remove());
+  items=[];
+  running=false;
+  holeMode=false;
+  promo.style.display="none";
+}
+
+/* Explosion */
+function explode(el){
+  for(let i=0;i<6;i++){
+    let p=document.createElement("div");
+    p.className="item";
+    p.innerText="✨";
+    p.style.left=el.x+"px";
+    p.style.top=el.y+"px";
+    document.body.appendChild(p);
+
+    let dx=(Math.random()-0.5)*8;
+    let dy=(Math.random()-0.5)*8;
+
+    let t=0;
+    let anim=setInterval(()=>{
+      t++;
+      p.style.left=el.x+dx*t+"px";
+      p.style.top=el.y+dy*t+"px";
+      if(t>20){
+        clearInterval(anim);
+        p.remove();
+      }
+    },20);
+  }
+  el.remove();
+}
+
+/* Black hole */
+function blackHole(){
+  holeMode=!holeMode;
+}
+
+/* Screen shake */
+function shakeScreen(){
+  document.body.classList.add("shake");
+  setTimeout(()=>{
+    document.body.classList.remove("shake");
+  },2000);
+}
+
+/* Promotion timing */
+function showPromoLater(){
+  setTimeout(()=>{
+    promo.style.display="block";
+  },10000); // appears after 10s play
+}
+</script>
+
+</body>
+</html>
